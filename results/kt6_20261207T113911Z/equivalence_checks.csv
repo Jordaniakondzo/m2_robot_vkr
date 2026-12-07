@@ -1,0 +1,4 @@
+run_a,run_b,a,alpha,max_position_diff,max_theta_diff,max_v_diff,max_omega_diff
+M_5,F_4,0.4,0.1,0.0,0.0,0.0,0.0
+M_20,F_1,0.1,0.1,0.0,0.0,0.0,0.0
+J_1,TAU_0p4,0.2,0.2,0.0,0.0,0.0,0.0

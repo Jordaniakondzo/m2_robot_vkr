@@ -1,0 +1,217 @@
+{
+  "created_utc": "2026-12-07T11:39:13.707196+00:00",
+  "analysis": "KT6 processing and analysis of the KT5 experiment results (post-processing, no integration)",
+  "model_version": "Baseline v1",
+  "model": "Baseline v1 (M2 practice model), X = (x, y, theta, vx, vy, omega), r = vx sin(theta) - vy cos(theta)",
+  "source_campaign": {
+    "id": "kt5_20261124T044515Z",
+    "generating_commit": "abc3ae9259342ce98b1f0def3baac461058c9d39",
+    "generating_dirty": false,
+    "created_utc": "2026-11-24T04:45:15.253756+00:00",
+    "sha256": {
+      "experiment_runs.csv": "532f58594bbb6c2ad9053e3eb6bc50b9573d26d237039550411e97d2442565ce",
+      "trajectories.csv": "542c437d08605acb48a205e12d6c95c966064103d41a9c06ca64153eeefc1778",
+      "metrics.csv": "b08e815c9aefa17b3e6e6b333fe47857a0751ba8dbf192c03afe0e3b34461b41",
+      "metadata.json": "70cc614f366f2a146e82049a408d1b4ca873e3a6b1e35b1265b9b78ebd15df3f"
+    }
+  },
+  "source_integrity_after_processing": true,
+  "analysis_code": {
+    "commit": "f9bf08ca413e6c4ead66a07004ab7cb4cc5aed11",
+    "dirty": false
+  },
+  "software": {
+    "python": "3.13.9",
+    "numpy": "2.3.5",
+    "scipy": "1.16.3",
+    "matplotlib": "3.10.6"
+  },
+  "reproduction_command": "python -m experiments.analyze_kt6",
+  "run_count": 22,
+  "n_points_per_run": 201,
+  "groups": {
+    "reference": 1,
+    "ofat": 17,
+    "combined": 4
+  },
+  "units": {
+    "t": "s",
+    "x": "m",
+    "y": "m",
+    "theta": "rad",
+    "vx": "m/s",
+    "vy": "m/s",
+    "omega": "rad/s",
+    "r": "m/s",
+    "F": "N",
+    "tau": "N m",
+    "m": "kg",
+    "J": "kg m^2",
+    "v0": "m/s",
+    "omega0": "rad/s",
+    "v": "m/s",
+    "path_length": "m",
+    "distance_final": "m",
+    "delta_theta": "rad",
+    "a": "m/s^2",
+    "alpha": "rad/s^2",
+    "error_L": "m",
+    "expected_path_length": "m",
+    "L_num": "m",
+    "L_th": "m",
+    "max_position_diff": "m",
+    "max_theta_diff": "rad",
+    "max_v_diff": "m/s",
+    "max_omega_diff": "rad/s",
+    "error_v": "m/s",
+    "error_omega": "rad/s",
+    "error_theta": "rad",
+    "max_abs_r": "m/s",
+    "max_drift": "m/s"
+  },
+  "new_metrics": {
+    "a": "F/m [m/s^2]",
+    "alpha": "tau/J [rad/s^2]",
+    "expected_path_length": "L_th(T) = v0*T + a*T^2/2 [m]; valid because v0 + a*t > 0 on [0, T] (checked per run) and r = 0 makes the planar speed equal to v",
+    "L_num": "= path_length of KT5 (Simpson on the recorded grid, integrand sqrt(vx^2 + vy^2)), recomputed from trajectories.csv in KT6 [m]",
+    "L_th": "= expected_path_length = v0*T + a*T^2/2 [m]",
+    "error_L": "|path_length - L_th(T)| [m]; path_length is the recorded KT5 Simpson quadrature, so error_L mixes trajectory error and quadrature error",
+    "max_position_diff": "max_i sqrt(dx^2 + dy^2) between the two runs of an H7 pair [m]",
+    "max_theta_diff / max_v_diff / max_omega_diff": "max_i |difference| on the same recorded instants; separate units, no mixed norm"
+  },
+  "cross_check": {
+    "tolerances": {
+      "rtol": 1e-09,
+      "atol": 1e-12
+    },
+    "n_runs": 22,
+    "n_metrics_per_run": 16,
+    "series_checked": [
+      "v_series",
+      "r_series"
+    ],
+    "max_abs_deviation": {
+      "x_final": 0.0,
+      "y_final": 0.0,
+      "theta_final": 0.0,
+      "v_final": 0.0,
+      "omega_final": 0.0,
+      "distance_final": 0.0,
+      "path_length": 0.0,
+      "delta_theta": 0.0,
+      "max_abs_r": 0.0,
+      "max_drift": 0.0,
+      "expected_v_final": 0.0,
+      "expected_omega_final": 0.0,
+      "expected_theta_final": 0.0,
+      "error_v": 0.0,
+      "error_omega": 0.0,
+      "error_theta": 0.0,
+      "v_series": 0.0,
+      "r_series": 0.0
+    },
+    "divergences": []
+  },
+  "global_maxima": {
+    "max_abs_r": {
+      "value": 2.682794431052571e-09,
+      "run_ids": [
+        "W0_0p0"
+      ]
+    },
+    "max_drift": {
+      "value": 2.682794431052571e-09,
+      "run_ids": [
+        "W0_0p0"
+      ]
+    },
+    "error_v": {
+      "value": 3.3362947959858502e-09,
+      "run_ids": [
+        "M_5",
+        "F_4"
+      ]
+    },
+    "error_omega": {
+      "value": 1.3322676295501878e-15,
+      "run_ids": [
+        "C_F4_T0p4"
+      ]
+    },
+    "error_theta": {
+      "value": 7.105427357601002e-15,
+      "run_ids": [
+        "C_F0_T0p4"
+      ]
+    },
+    "error_L": {
+      "value": 1.2280320760282848e-08,
+      "run_ids": [
+        "M_5",
+        "F_4"
+      ]
+    }
+  },
+  "omega_sign_changes": [
+    {
+      "run_id": "W0_m0p6",
+      "t_star_theory": 5.999999999999999,
+      "omega_theory_at_t_star": 0.0,
+      "index_t_star": 120,
+      "omega_at_t_star": 2.0816681711721685e-17,
+      "x_at_t_star": 1.9914700072782439,
+      "y_at_t_star": -8.239057409428543,
+      "t_before": 5.95,
+      "t_at": 6.0,
+      "t_after": 6.050000000000001,
+      "omega_before": -0.004999999999999949,
+      "omega_after": 0.005000000000000102,
+      "observed_sign_change_across_t_star": true
+    },
+    {
+      "run_id": "W0_m0p3",
+      "t_star_theory": 2.9999999999999996,
+      "omega_theory_at_t_star": 0.0,
+      "index_t_star": 60,
+      "omega_at_t_star": 2.0816681711721685e-17,
+      "x_at_t_star": 3.6741826864382756,
+      "y_at_t_star": -1.207840025334521,
+      "t_before": 2.95,
+      "t_at": 3.0,
+      "t_after": 3.0500000000000003,
+      "omega_before": -0.0050000000000000044,
+      "omega_after": 0.005000000000000088,
+      "observed_sign_change_across_t_star": true
+    },
+    {
+      "run_id": "TAU_m0p2",
+      "t_star_theory": 2.9999999999999996,
+      "omega_theory_at_t_star": 0.0,
+      "index_t_star": 60,
+      "omega_at_t_star": -2.0816681711721685e-17,
+      "x_at_t_star": 3.6741826864382756,
+      "y_at_t_star": 1.207840025334521,
+      "t_before": 2.95,
+      "t_at": 3.0,
+      "t_after": 3.0500000000000003,
+      "omega_before": 0.0050000000000000044,
+      "omega_after": -0.005000000000000088,
+      "observed_sign_change_across_t_star": true
+    }
+  ],
+  "omega_sign_change_note": "omega_theory_at_t_star is exactly 0 (analytical zero). omega_at_t_star is the recorded value on the grid, a floating-point residue of the order of 1e-17 that carries no sign information. The observed sign change is read only from the recorded values at t* - 0.05 s and t* + 0.05 s; no threshold is applied.",
+  "files": [
+    "metadata.json",
+    "ofat_summary.csv",
+    "combined_summary.csv",
+    "equivalence_checks.csv",
+    "numerical_diagnostics.csv",
+    "figures/F1_v0_trajectories.png",
+    "figures/F2_omega0_trajectories.png",
+    "figures/F3_longitudinal_dynamics.png",
+    "figures/F4_angular_dynamics.png",
+    "figures/F5_combined_trajectories.png",
+    "figures/F6_constraint_diagnostics.png"
+  ],
+  "note": "synthetic simulation output; not a measurement of a physical robot"
+}
