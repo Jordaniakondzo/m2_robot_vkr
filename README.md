@@ -6,6 +6,8 @@ Research code for a Master's research internship (Applied Informatics) and the s
 
 KT5 parameter-sensitivity and data-collection campaign is available. It records synthetic trajectories and diagnostics for later analysis; the detailed comparative analysis belongs to KT6.
 
+KT6 comparative analysis is available. It uses the recorded KT5 trajectories to compare configurations and check numerical agreement with Baseline v1.
+
 ## Model
 
 Planar rigid body with an ideal no-lateral-slip constraint. State $X=(x,y,\theta,\dot x,\dot y,\dot\theta)\in\mathbb R^6$, inputs $F$ [N] (longitudinal force) and $\tau$ [N m] (yaw torque), parameters $m$ [kg], $J$ [kg m²]. With $v=\dot x\cos\theta+\dot y\sin\theta$ and $\omega=\dot\theta$:
@@ -26,10 +28,13 @@ experiments/scenarios.py  scenario definitions, parameters, solver settings and 
 experiments/run_kt3.py   the three KT3 scenarios -> targets, diagnostics, figures
 experiments/run_kt4.py   KT4 working simulation -> planar-motion figures, diagnostics, optional animation
 experiments/run_kt5.py   KT5 fixed parameter campaign -> run settings, trajectories, metrics
+experiments/analyze_kt6.py   KT6 post-processing -> comparison tables, figures, diagnostics
 notebooks/01_model_and_validation.ipynb   derivation, symbolic check, validation
 tests/              model identities, independent validation, dataset round trip, visualization checks
 tests/test_kt5_experiment.py   KT5 campaign matrix, outputs and reproducibility checks
-results/            reference runs: kt3_<UTC>/, kt4_<UTC>/ and kt5_<UTC>/ (timestamped; never overwritten)
+tests/test_kt6_analysis.py   KT6 input validation, analysis metrics and exported outputs
+results/            reference runs: kt3_<UTC>/, kt4_<UTC>/, kt5_<UTC>/ and kt6_<UTC>/ (timestamped; never overwritten)
+results/kt6_20261207T113911Z/   KT6 reference tables, figures and metadata
 ```
 
 ## Scenarios (KT3, reused in KT4)
@@ -55,6 +60,7 @@ python -m experiments.run_kt3          # writes results/kt3_<UTC>/
 python -m experiments.run_kt4          # writes results/kt4_<UTC>/
 python -m experiments.run_kt4 --save-animation   # additionally writes S2_arc_animation.gif
 python -m experiments.run_kt5          # writes results/kt5_<UTC>/
+python -m experiments.analyze_kt6      # writes results/kt6_<UTC>/
 pip install -e ".[notebook]"           # to run the notebook
 ```
 
@@ -78,6 +84,29 @@ All outputs are synthetic simulation results.
 `python -m experiments.run_kt5` runs the fixed matrix in `experiments/run_kt5.py` and writes a new `results/kt5_<UTC>/` directory (reference run: `results/kt5_20261124T044515Z/`). It comprises 22 simulations: one reference, 17 one-factor-at-a-time (OFAT) variations and four combined $F,\tau$ cases. DOP853 uses `rtol=1e-10`, `atol=1e-12` over $t\in[0,10]$ s, with 201 points per run (4,422 trajectory rows).
 
 The reference directory contains `experiment_runs.csv` (parameters and run settings), `trajectories.csv` (states and constraint residual), `metrics.csv` (final-state, path, constraint and analytic-check metrics) and `metadata.json` (configuration and provenance). These are synthetic simulation data for subsequent sensitivity analysis, not measurements of a physical robot or conclusions about which parameters are most influential.
+
+## KT6 analysis
+
+`python -m experiments.analyze_kt6` post-processes the existing KT5 data without any new dynamic integration. `--input-dir DIR` selects the KT5 source directory (default `results/kt5_20261124T044515Z/`). `--out-root DIR` selects the parent of the new `kt6_<UTC>/` output directory (default `results/`). The reference analysis in `results/kt6_20261207T113911Z/` uses 22 simulations with 201 instants per run, for 4,422 recorded states.
+
+| Output | Data rows | Content |
+|---|---:|---|
+| `ofat_summary.csv` | 18 | REF and 17 OFAT variations of initial conditions, model parameters and constant inputs |
+| `combined_summary.csv` | 4 | Four combined force and torque cases |
+| `equivalence_checks.csv` | 3 | Pairwise discrepancies in position, orientation and longitudinal and angular speeds |
+| `numerical_diagnostics.csv` | 22 | Constraint residual and drift, final-state errors and numerical versus analytic path length |
+
+The six files in `figures/` are `F1_v0_trajectories.png`, `F2_omega0_trajectories.png`, `F3_longitudinal_dynamics.png`, `F4_angular_dynamics.png`, `F5_combined_trajectories.png` and `F6_constraint_diagnostics.png`. `metadata.json` records the source hashes, software versions, reproduction command and numerical checks.
+
+- OFAT comparisons against REF cover initial speed and angular velocity, mass and yaw inertia, and constant force and torque. Across the four combined cases, force affects the longitudinal response and torque affects the angular response. Both affect the planar path.
+- The matched-ratio pairs `M_5` / `F_4`, `M_20` / `F_1` and `J_1` / `TAU_0p4` show dynamic equivalence on the recorded grid, with zero discrepancies in all four quantities checked. The samples around the predicted zero of $\omega$ show negative-to-positive changes near 6 s for `W0_m0p6` and 3 s for `W0_m0p3`, and a positive-to-negative change near 3 s for `TAU_m0p2`.
+- The recomputed KT5 metrics agree with the stored values. On the recorded grid, the maximum absolute constraint residual and drift are both about $2.68\times10^{-9}$ m/s. The maximum absolute difference between the numerical path length and $L_{\mathrm{th}}=v_0 T+FT^2/(2m)$ is about $1.23\times10^{-8}$ m.
+
+These synthetic results establish numerical consistency for the configurations studied. Baseline v1 remains a simplified model whose definitive physical validation is still open. Neural and closed-loop control remain outside the implementation.
+
+The public checkout passed 121 tests, including 41 new KT6 tests, in the verified environment (Python 3.11.15, NumPy 2.4.3, SciPy 1.17.1 and Matplotlib 3.10.8).
+
+The reference `metadata.json` preserves the original calculation provenance, including the generating commit `f9bf08ca413e6c4ead66a07004ab7cb4cc5aed11`. The corresponding public history records the analysis implementation in `97b2c2a2df232cefa4ffa326f1fdca4abf4a205d`, the tests in `772e3ca4be723888f1e67c5c02a0772f560b3fec` and the reference outputs in `2ed72a3230cdc3d898d725bb81f24267d757dd14`.
 
 ## Test tolerances
 
